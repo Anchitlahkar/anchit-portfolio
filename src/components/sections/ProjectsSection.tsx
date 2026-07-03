@@ -233,11 +233,17 @@ export function ProjectsSection() {
     const el = stationRef.current;
     if (!el) return;
     const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+        worldState.stationLock = entry.isIntersecting;
+      },
       { threshold: 0.4 }
     );
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      worldState.stationLock = false;
+      observer.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -276,6 +282,7 @@ export function ProjectsSection() {
       {/* Station */}
       <div
         ref={stationRef}
+        data-snap="center"
         className="relative min-h-screen flex items-center max-w-[1400px] mx-auto pb-6 md:pb-0"
         onTouchStart={(e) => {
           touchX.current = e.changedTouches[0].clientX;
@@ -381,7 +388,8 @@ export function ProjectsSection() {
           to { opacity: 1; transform: translateY(0); }
         }
         .station-card-in {
-          animation: stationCardIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+          /* delayed so the camera flight to the model lands first */
+          animation: stationCardIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.45s backwards;
         }
       `}</style>
     </section>

@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { PROJECTS } from "@/lib/data";
 import { CURVE } from "./QuantumWorld";
+import { projectU } from "./worldState";
 
 /* ── Accent color mapping (CSS var string → hex) ── */
 const ACCENT_HEX: Record<string, string> = {
@@ -543,7 +544,7 @@ export function ProjectModels() {
   const nodes = useMemo(() => {
     return PROJECTS.map((p, i) => {
       const side = i % 2 === 0 ? 1 : -1;
-      const u = (3 + (i + 0.5) / PROJECTS.length) / 7;
+      const u = projectU(i, PROJECTS.length);
       const pos = CURVE.getPoint(u);
       pos.z -= 8;
       pos.x = isMobile ? 0 : side * 3.4;

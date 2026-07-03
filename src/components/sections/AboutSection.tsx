@@ -11,6 +11,7 @@ export function AboutSection() {
   return (
     <section
       id="about"
+      data-snap="center"
       className="relative z-10 min-h-screen flex items-center section-pad"
       style={{ paddingTop: "12vh", paddingBottom: "12vh" }}
     >
@@ -101,7 +102,7 @@ export function AboutSection() {
                 9.8
               </p>
               <p className="font-mono text-[0.55rem] mt-1" style={{ color: "var(--color-text-dim)" }}>
-                / 10.0 · SEM 1–2
+                / 10.0
               </p>
             </div>
           </div>

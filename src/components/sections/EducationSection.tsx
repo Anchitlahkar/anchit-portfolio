@@ -8,6 +8,7 @@ export function EducationSection() {
   return (
     <section
       id="education"
+      data-snap="start"
       className="relative z-10 section-pad"
       style={{ paddingTop: "12vh", paddingBottom: "12vh" }}
     >
@@ -75,9 +76,11 @@ export function EducationSection() {
                       >
                         {edu.cgpa.split(" ")[0]}
                       </p>
-                      <p className="font-mono text-[0.55rem]" style={{ color: "var(--color-text-dim)" }}>
-                        {edu.note}
-                      </p>
+                      {edu.note && (
+                        <p className="font-mono text-[0.55rem]" style={{ color: "var(--color-text-dim)" }}>
+                          {edu.note}
+                        </p>
+                      )}
                     </div>
                   ) : edu.scores ? (
                     <div className="flex gap-6">

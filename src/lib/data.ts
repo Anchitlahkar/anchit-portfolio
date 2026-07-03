@@ -20,7 +20,7 @@ export const EDUCATION = [
     location: "Kattankulathur, Chennai",
     cgpa: "9.8 / 10",
     rank: "NIRF Rank 11 · QS Top 54 Indian Universities",
-    note: "Semesters 1–2",
+    note: "",
     highlight: true,
   },
   {

@@ -37,6 +37,7 @@ const DOMAINS = [
 export function DomainsSection() {
   return (
     <section
+      data-snap="center"
       className="relative z-10 section-pad"
       style={{ paddingTop: "8vh", paddingBottom: "8vh" }}
     >

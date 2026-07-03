@@ -12,6 +12,8 @@ export const worldState = {
   projectIndex: 0,
   /** total number of projects in the station */
   projectCount: 9,
+  /** true while the project station is prominently on screen */
+  stationLock: false,
 };
 
 export const ZONES = [
@@ -23,3 +25,12 @@ export const ZONES = [
   "EDUCATION",
   "TRANSMISSION",
 ] as const;
+
+/**
+ * Camera-curve parameter (0..1) where project `index` of `count` parks.
+ * Projects occupy the first 85% of the corridor (segment 3→4 of 7);
+ * the remaining 15% is an empty runway before the research zone.
+ */
+export function projectU(index: number, count: number): number {
+  return (3 + ((index + 0.5) / count) * 0.85) / 7;
+}

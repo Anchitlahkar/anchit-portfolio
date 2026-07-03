@@ -4,7 +4,7 @@ import { useMemo, useRef, useEffect } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
-import { worldState } from "./worldState";
+import { worldState, projectU } from "./worldState";
 import { ProjectModels } from "./ProjectModels";
 import { PROJECTS } from "@/lib/data";
 
@@ -34,9 +34,9 @@ const WAYPOINTS = [
   new THREE.Vector3(7, 2, -22), // 2 domains
   new THREE.Vector3(0, 0.5, -34), // 3 projects corridor entry — straight line
   new THREE.Vector3(0, 0.5, -178), // 4 corridor exit — long, so scroll speed matches other zones
-  new THREE.Vector3(0, 3, -196), // 5 research helix
-  new THREE.Vector3(-7, 1, -210), // 6 education lattice
-  new THREE.Vector3(0, 0, -226), // 7 transmission
+  new THREE.Vector3(0, 3, -206), // 5 research helix
+  new THREE.Vector3(-7, 1, -222), // 6 education lattice
+  new THREE.Vector3(0, 0, -240), // 7 transmission
 ];
 export const CURVE = new THREE.CatmullRomCurve3(WAYPOINTS, false, "catmullrom", 0.4);
 
@@ -48,11 +48,13 @@ function CameraRig() {
 
   useFrame(({ camera }, dt) => {
     const k = 1 - Math.exp(-2.6 * Math.min(dt, 0.1) * 10);
-    const inStation = worldState.section === 3;
-    const desired = inStation
-      ? (3 + (worldState.projectIndex + 0.5) / worldState.projectCount) / 7
-      : worldState.target;
-    smooth.current += (desired - smooth.current) * k * 0.35;
+    // While the project station is on screen the camera parks exactly at the
+    // current project. The moment it leaves view, scroll takes over again.
+    const locked = worldState.stationLock;
+    const stationU = projectU(worldState.projectIndex, worldState.projectCount);
+    const desired = locked ? stationU : worldState.target;
+    // Slower, longer flight between projects so the travel is felt.
+    smooth.current += (desired - smooth.current) * k * (locked ? 0.12 : 0.35);
     const u = THREE.MathUtils.clamp(smooth.current, 0, 1);
 
     CURVE.getPoint(u, pos);
@@ -80,7 +82,7 @@ function Starfield({ count = 3200 }: { count?: number }) {
     for (let i = 0; i < count; i++) {
       pos[i * 3] = (Math.random() - 0.5) * 90;
       pos[i * 3 + 1] = (Math.random() - 0.5) * 60;
-      pos[i * 3 + 2] = 18 - Math.random() * 265;
+      pos[i * 3 + 2] = 18 - Math.random() * 300;
       const c = palette[Math.floor(Math.random() * palette.length)];
       const dim = 0.35 + Math.random() * 0.65;
       col[i * 3] = c.r * dim;
@@ -345,7 +347,7 @@ function ProteinHelix() {
   });
 
   return (
-    <group ref={group} position={[3, 0.5, -188]} rotation={[0, 0, 0.25]}>
+    <group ref={group} position={[3, 0.5, -196]} rotation={[0, 0, 0.25]}>
       {spheresA.map((p, i) => (
         <mesh key={`a${i}`} position={p}>
           <sphereGeometry args={[0.13, 10, 10]} />
@@ -407,7 +409,7 @@ function Lattice() {
   });
 
   return (
-    <group ref={group} position={[-4.5, 2, -204]}>
+    <group ref={group} position={[-4.5, 2, -216]}>
       <instancedMesh ref={mesh} args={[undefined, undefined, count]}>
         <boxGeometry args={[0.3, 0.3, 0.3]} />
         <meshStandardMaterial
@@ -473,7 +475,7 @@ function EntangledPair() {
     if (disk.current) disk.current.rotation.y = t * 0.06;
   });
   return (
-    <group position={[0, 0, -230]}>
+    <group position={[0, 0, -248]}>
       {[-3, 3].map((x, i) => (
         <mesh key={x} position={[x, 0, 0]}>
           <sphereGeometry args={[0.75, 32, 32]} />
@@ -556,7 +558,7 @@ function CorridorBranch() {
     const pts: THREE.Vector3[] = [new THREE.Vector3(0, -0.6, zStart)];
     const N = PROJECTS.length;
     for (let i = 0; i < N; i++) {
-      const u = (3 + (i + 0.5) / N) / 7;
+      const u = projectU(i, N);
       const p = CURVE.getPoint(u);
       pts.push(new THREE.Vector3((i % 2 === 0 ? 1 : -1) * 3.4, -0.6, p.z - 8));
     }

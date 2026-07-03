@@ -7,6 +7,7 @@ export function TransmissionSection() {
   return (
     <section
       id="contact"
+      data-snap="center"
       className="relative z-10 min-h-screen flex flex-col items-center justify-center section-pad text-center"
       style={{ paddingTop: "12vh", paddingBottom: "12vh" }}
     >

@@ -6,7 +6,7 @@ import { RESEARCH, ACHIEVEMENTS } from "@/lib/data";
 
 export function ResearchSection() {
   return (
-    <section id="research" className="relative z-10 section-pad" style={{ paddingTop: "12vh", paddingBottom: "12vh" }}>
+    <section id="research" data-snap="start" className="relative z-10 section-pad" style={{ paddingTop: "12vh", paddingBottom: "12vh" }}>
       <div className="max-w-[1100px] mx-auto">
         <Reveal className="mb-16">
           <SectionLabel className="mb-4">Science</SectionLabel>

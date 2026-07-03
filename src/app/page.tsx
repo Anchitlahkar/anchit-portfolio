@@ -1,4 +1,5 @@
 import { Cursor } from "@/components/ui/Cursor";
+import { ScrollSnapper } from "@/components/ui/ScrollSnapper";
 import { QuantumScene } from "@/components/three/QuantumScene";
 import { Nav } from "@/components/layout/Nav";
 import { EntrySection } from "@/components/sections/EntrySection";
@@ -13,6 +14,7 @@ export default function Home() {
   return (
     <>
       <Cursor />
+      <ScrollSnapper />
       <QuantumScene />
       <Nav />
       <main>

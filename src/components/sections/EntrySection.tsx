@@ -22,6 +22,7 @@ export function EntrySection() {
 
   return (
     <section
+      data-snap="center"
       className="relative z-10 min-h-screen flex flex-col items-center justify-center text-center section-pad"
       style={{ paddingTop: "10vh", paddingBottom: "10vh" }}
     >
