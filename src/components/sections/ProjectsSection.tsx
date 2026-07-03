@@ -283,7 +283,7 @@ export function ProjectsSection() {
       <div
         ref={stationRef}
         data-snap="center"
-        className="relative min-h-screen flex items-center max-w-[1400px] mx-auto pb-6 md:pb-0"
+        className="relative min-h-screen flex items-center max-w-[1400px] mx-auto pb-6 md:pb-0 md:px-24"
         onTouchStart={(e) => {
           touchX.current = e.changedTouches[0].clientX;
         }}
