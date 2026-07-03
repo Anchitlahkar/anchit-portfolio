@@ -11,7 +11,7 @@ export const SITE_URL =
 export const SITE_NAME = "Anchit Lahkar — Portfolio";
 
 export const SITE_DESCRIPTION =
-  "Anchit Lahkar is a CS undergraduate at SRMIST and systems researcher working on quantum-inspired optimization, post-quantum cryptography, and computer vision. Explore Quantum Lab, QSecureX, Frame2Scene, ForkCast and more in an interactive 3D portfolio.";
+  "Anchit Lahkar is a CS undergraduate at SRMIST researching quantum machine learning — top 2% at Google Prompt Wars 2026, ICPC High Honor. Explore CarbonSense, QHack Quantum Lab, QSecureX, ForkCast and more in an interactive 3D portfolio.";
 
 /** Name variants + projects + domains people might search for. */
 export const SITE_KEYWORDS: string[] = [

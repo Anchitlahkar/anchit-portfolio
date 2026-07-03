@@ -28,25 +28,6 @@ function useJourneyTracker() {
       if (!sections.length) return;
       boundaries = sections.map((s) => s.offsetTop);
       boundaries.push(document.documentElement.scrollHeight - window.innerHeight);
-
-      if (boundaries.length >= 2) {
-        const vh = window.innerHeight;
-        const chapters = Array.from(
-          document.querySelectorAll<HTMLElement>("[data-chapter]")
-        );
-        const nSeg = boundaries.length - 1;
-        worldState.chapterU = chapters.map((el) => {
-          const rect = el.getBoundingClientRect();
-          const top = rect.top + window.scrollY;
-          const yc = top - Math.max(0, (vh - rect.height) / 2); // scrollY at which this chapter is centered
-          let i = 0;
-          while (i < nSeg - 1 && yc >= boundaries[i + 1]) i++;
-          const start = boundaries[i];
-          const end = Math.max(boundaries[i + 1], start + 1);
-          const frac = Math.min(Math.max((yc - start) / (end - start), 0), 1);
-          return (i + frac) / nSeg;
-        });
-      }
     };
 
     const update = () => {

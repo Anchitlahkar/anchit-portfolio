@@ -70,7 +70,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: "Anchit Lahkar — Quantum · Security · Systems",
     description:
-      "Interactive 3D portfolio of Anchit Lahkar — SRMIST CS undergraduate researching quantum-inspired optimization, post-quantum cryptography, and computer vision. ICPC High Honor 2025.",
+      "Interactive 3D portfolio of Anchit Lahkar — SRMIST CS undergraduate researching quantum machine learning, post-quantum cryptography, and computer vision. ICPC High Honor 2025.",
     locale: "en_US",
     firstName: "Anchit",
     lastName: "Lahkar",

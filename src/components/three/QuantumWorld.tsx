@@ -6,6 +6,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
 import { worldState } from "./worldState";
 import { ProjectModels } from "./ProjectModels";
+import { PROJECTS } from "@/lib/data";
 
 /* ── Palette (hex mirrors of the CSS design tokens) ── */
 const C = {
@@ -47,7 +48,11 @@ function CameraRig() {
 
   useFrame(({ camera }, dt) => {
     const k = 1 - Math.exp(-2.6 * Math.min(dt, 0.1) * 10);
-    smooth.current += (worldState.target - smooth.current) * k * 0.35;
+    const inStation = worldState.section === 3;
+    const desired = inStation
+      ? (3 + (worldState.projectIndex + 0.5) / worldState.projectCount) / 7
+      : worldState.target;
+    smooth.current += (desired - smooth.current) * k * 0.35;
     const u = THREE.MathUtils.clamp(smooth.current, 0, 1);
 
     CURVE.getPoint(u, pos);
@@ -108,7 +113,7 @@ function Starfield({ count = 3200 }: { count?: number }) {
 }
 
 /* ═══════════════════ Quantum core (origin) ═══════════════════ */
-function QuantumCore() {
+function QuantumCore({ mobile = false }: { mobile?: boolean }) {
   const group = useRef<THREE.Group>(null);
   const ringA = useRef<THREE.Mesh>(null);
   const ringB = useRef<THREE.Mesh>(null);
@@ -161,7 +166,7 @@ function QuantumCore() {
   });
 
   return (
-    <group ref={group} position={[5.5, 0.8, -6]}>
+    <group ref={group} position={mobile ? [0, 3.6, -10] : [5.5, 0.8, -6]} scale={mobile ? 0.65 : 1}>
       {/* nucleus */}
       <mesh>
         <sphereGeometry args={[1.15, 48, 48]} />
@@ -534,6 +539,53 @@ function EntangledPair() {
   );
 }
 
+/* ═══════════════════ Corridor branch (fork in the path) ═══════════════════ */
+function CorridorBranch() {
+  const zStart = -34;
+  const zEnd = -178;
+
+  const straightGeo = useMemo(() => {
+    return new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, -0.6, zStart),
+      new THREE.Vector3(0, -0.6, zEnd),
+    ]);
+  }, []);
+
+  const branchGeo = useMemo(() => {
+    // branch — weaves through every project model anchor
+    const pts: THREE.Vector3[] = [new THREE.Vector3(0, -0.6, zStart)];
+    const N = PROJECTS.length;
+    for (let i = 0; i < N; i++) {
+      const u = (3 + (i + 0.5) / N) / 7;
+      const p = CURVE.getPoint(u);
+      pts.push(new THREE.Vector3((i % 2 === 0 ? 1 : -1) * 3.4, -0.6, p.z - 8));
+    }
+    pts.push(new THREE.Vector3(0, -0.6, zEnd));
+    const curve = new THREE.CatmullRomCurve3(pts);
+    return new THREE.BufferGeometry().setFromPoints(curve.getPoints(240));
+  }, []);
+
+  const straightLine = useMemo(
+    () => new THREE.Line(straightGeo, new THREE.LineBasicMaterial({ color: "#e2e8f0", transparent: true, opacity: 0.1 })),
+    [straightGeo]
+  );
+  const branchLine = useMemo(
+    () =>
+      new THREE.Line(
+        branchGeo,
+        new THREE.LineBasicMaterial({ color: "#c4b5fd", transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending })
+      ),
+    [branchGeo]
+  );
+
+  return (
+    <group>
+      <primitive object={straightLine} />
+      <primitive object={branchLine} />
+    </group>
+  );
+}
+
 /* ═══════════════════ Nebula dust along the identity leg ═══════════════════ */
 function Nebula() {
   const geo = useMemo(() => {
@@ -596,10 +648,11 @@ export function QuantumWorld() {
         <CameraRig />
         <Starfield count={isMobile ? 2200 : 4200} />
         <Nebula />
-        <QuantumCore />
+        <QuantumCore mobile={isMobile} />
         <BlochSphere />
         <DomainOrbs />
         <ProjectModels />
+        <CorridorBranch />
         <ProteinHelix />
         <Lattice />
         <EntangledPair />

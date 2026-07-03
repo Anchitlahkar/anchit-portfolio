@@ -8,8 +8,10 @@ export const worldState = {
   pointerY: 0,
   /** index of the section currently in view */
   section: 0,
-  /** DOM-measured camera progress (0..1) at which each project chapter is centered */
-  chapterU: [] as number[],
+  /** index of the currently displayed project in the project station */
+  projectIndex: 0,
+  /** total number of projects in the station */
+  projectCount: 9,
 };
 
 export const ZONES = [

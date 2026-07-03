@@ -5,7 +5,6 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { PROJECTS } from "@/lib/data";
 import { CURVE } from "./QuantumWorld";
-import { worldState } from "./worldState";
 
 /* ── Accent color mapping (CSS var string → hex) ── */
 const ACCENT_HEX: Record<string, string> = {
@@ -334,81 +333,173 @@ function QuantFrameworkModel({ color }: { color: string }) {
   );
 }
 
-/* ═══════════════════ 7. neural-alphabet — neural net ═══════════════════ */
-const NEURAL_LAYER_COUNTS = [4, 6, 4];
-const NEURAL_LAYER_X = [-1, 0, 1];
+/* ═══════════════════ 7. carbonsense — planet twin ═══════════════════ */
+function CarbonSenseModel({ color }: { color: string }) {
+  const planet = useRef<THREE.Mesh>(null);
+  const ring = useRef<THREE.Group>(null);
+  const satellite = useRef<THREE.Mesh>(null);
+  const N = 80;
 
-function NeuralAlphabetModel({ color }: { color: string }) {
-  const pulses = useRef<THREE.Group>(null);
-
-  const nodePositions = useMemo(() => {
-    return NEURAL_LAYER_COUNTS.map((count, li) =>
-      Array.from({ length: count }, (_, i) => {
-        const y = (i - (count - 1) / 2) * 0.28;
-        return new THREE.Vector3(NEURAL_LAYER_X[li], y, 0);
-      })
-    );
-  }, []);
-
-  const lineGeo = useMemo(() => {
-    const positions: number[] = [];
-    for (let l = 0; l < nodePositions.length - 1; l++) {
-      for (const a of nodePositions[l]) {
-        for (const b of nodePositions[l + 1]) {
-          positions.push(a.x, a.y, a.z, b.x, b.y, b.z);
-        }
-      }
+  const ringGeo = useMemo(() => {
+    const pos = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      pos[i * 3] = Math.cos(a) * 1.7;
+      pos[i * 3 + 1] = 0;
+      pos[i * 3 + 2] = Math.sin(a) * 1.7;
     }
     const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(positions), 3));
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     return g;
-  }, [nodePositions]);
-
-  const connections = useMemo(() => {
-    const conns: [THREE.Vector3, THREE.Vector3][] = [];
-    for (let l = 0; l < nodePositions.length - 1; l++) {
-      for (const a of nodePositions[l]) {
-        for (const b of nodePositions[l + 1]) {
-          conns.push([a, b]);
-        }
-      }
-    }
-    return conns;
-  }, [nodePositions]);
-
-  const pulseAssign = useMemo(
-    () => Array.from({ length: 3 }, () => Math.floor(Math.random() * connections.length)),
-    [connections]
-  );
+  }, []);
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
-    if (pulses.current) {
-      pulses.current.children.forEach((p, i) => {
-        const [a, b] = connections[pulseAssign[i]];
-        const f = (t * 0.5 + i * 0.33) % 1;
-        p.position.lerpVectors(a, b, f);
+    if (planet.current) planet.current.rotation.y = t * 0.15;
+    if (ring.current) ring.current.rotation.y = t * 0.25;
+    if (satellite.current) {
+      const a = t * 0.9;
+      satellite.current.position.set(Math.cos(a) * 1.35, 0, Math.sin(a) * 1.35);
+    }
+  });
+
+  return (
+    <group>
+      <mesh ref={planet}>
+        <sphereGeometry args={[0.85, 32, 32]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.7} roughness={0.4} />
+      </mesh>
+      <mesh>
+        <sphereGeometry args={[0.87, 24, 24]} />
+        <meshBasicMaterial color={color} wireframe transparent opacity={0.22} />
+      </mesh>
+      <mesh>
+        <sphereGeometry args={[1.05, 24, 24]} />
+        <meshBasicMaterial
+          color={color}
+          transparent
+          opacity={0.1}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
+      </mesh>
+      <group ref={ring} rotation={[0.4, 0, 0]}>
+        <points geometry={ringGeo}>
+          <pointsMaterial color={color} size={0.04} transparent opacity={0.7} sizeAttenuation />
+        </points>
+      </group>
+      <mesh ref={satellite}>
+        <boxGeometry args={[0.12, 0.12, 0.12]} />
+        <meshBasicMaterial color={color} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
+/* ═══════════════════ 8. alpha-forge — intelligence funnel ═══════════════════ */
+function AlphaForgeModel({ color }: { color: string }) {
+  const ringA = useRef<THREE.Mesh>(null);
+  const ringB = useRef<THREE.Mesh>(null);
+  const ringC = useRef<THREE.Mesh>(null);
+  const core = useRef<THREE.Mesh>(null);
+  const stream = useRef<THREE.Points>(null);
+  const N = 36;
+
+  const streamGeo = useMemo(() => {
+    const pos = new Float32Array(N * 3);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    return g;
+  }, []);
+
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    if (ringA.current) ringA.current.rotation.z = t * 0.4;
+    if (ringB.current) ringB.current.rotation.z = -t * 0.4;
+    if (ringC.current) ringC.current.rotation.z = t * 0.4;
+    if (core.current) {
+      const mat = core.current.material as THREE.MeshStandardMaterial;
+      mat.emissiveIntensity = 0.8 + Math.sin(t * 2.5) * 0.4;
+    }
+    if (stream.current) {
+      const attr = stream.current.geometry.getAttribute("position") as THREE.BufferAttribute;
+      for (let i = 0; i < N; i++) {
+        const f = ((t * 0.3 + i / N) % 1);
+        const y = 1.3 - f * 2.2;
+        const radius = 1.0 * (1 - f) + 0.15;
+        const angle = f * 12 + i;
+        attr.setXYZ(i, Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+      }
+      attr.needsUpdate = true;
+    }
+  });
+
+  return (
+    <group>
+      <mesh ref={ringA} position={[0, 0.85, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1.1, 0.02, 8, 64]} />
+        <meshBasicMaterial color={color} transparent opacity={0.5} />
+      </mesh>
+      <mesh ref={ringB} position={[0, 0.35, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.75, 0.02, 8, 64]} />
+        <meshBasicMaterial color={color} transparent opacity={0.6} />
+      </mesh>
+      <mesh ref={ringC} position={[0, -0.1, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.45, 0.02, 8, 64]} />
+        <meshBasicMaterial color={color} transparent opacity={0.7} />
+      </mesh>
+      <points ref={stream} geometry={streamGeo}>
+        <pointsMaterial color={color} size={0.05} transparent opacity={0.8} sizeAttenuation />
+      </points>
+      <mesh ref={core} position={[0, -0.55, 0]}>
+        <octahedronGeometry args={[0.28, 0]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.8} flatShading />
+      </mesh>
+    </group>
+  );
+}
+
+/* ═══════════════════ 9. dreams-creation — building blocks ═══════════════════ */
+function DreamsCreationModel({ color }: { color: string }) {
+  const boxes = useRef<THREE.Group>(null);
+  const stars = useRef<THREE.Group>(null);
+  const baseY = useMemo(() => [-0.4, 0.1, 0.55], []);
+  const sizes = useMemo(() => [0.55, 0.45, 0.35], []);
+  const rotY = useMemo(() => [0.3, -0.2, 0.45], []);
+  const phases = useMemo(() => [0, 1.4, 2.8], []);
+  const starPhases = useMemo(() => [0, 1.2, 2.4, 3.6], []);
+  const starHeights = useMemo(() => [0.3, -0.2, 0.6, 0.1], []);
+
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    if (boxes.current) {
+      boxes.current.children.forEach((b, i) => {
+        b.position.y = baseY[i] + Math.sin(t + phases[i]) * 0.04;
+        b.rotation.y = rotY[i] + t * 0.15;
+      });
+    }
+    if (stars.current) {
+      stars.current.children.forEach((s, i) => {
+        const a = t * 0.5 + starPhases[i];
+        s.position.set(Math.cos(a) * 1.3, starHeights[i], Math.sin(a) * 1.3);
       });
     }
   });
 
   return (
     <group>
-      {nodePositions.map((layer, li) =>
-        layer.map((p, i) => (
-          <mesh key={`${li}-${i}`} position={p}>
-            <sphereGeometry args={[0.09, 12, 12]} />
-            <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.8} />
+      <group ref={boxes}>
+        {sizes.map((s, i) => (
+          <mesh key={i} position={[0, baseY[i], 0]} rotation={[0, rotY[i], 0]}>
+            <boxGeometry args={[s, s, s]} />
+            <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.7} />
           </mesh>
-        ))
-      )}
-      <lineSegments geometry={lineGeo}>
-        <lineBasicMaterial color={color} transparent opacity={0.15} />
-      </lineSegments>
-      <group ref={pulses}>
-        {pulseAssign.map((_, i) => (
+        ))}
+      </group>
+      <group ref={stars}>
+        {starPhases.map((_, i) => (
           <mesh key={i}>
-            <sphereGeometry args={[0.06, 10, 10]} />
+            <octahedronGeometry args={[0.09, 0]} />
             <meshBasicMaterial color={color} toneMapped={false} />
           </mesh>
         ))}
@@ -417,135 +508,27 @@ function NeuralAlphabetModel({ color }: { color: string }) {
   );
 }
 
-/* ═══════════════════ 8. quize — quiz blocks ═══════════════════ */
-function QuizeModel({ color }: { color: string }) {
-  const torus = useRef<THREE.Mesh>(null);
-  const cubes = useRef<THREE.Group>(null);
-  const N = 4;
-
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    if (torus.current) torus.current.rotation.z = t * 0.3;
-    if (cubes.current) {
-      cubes.current.children.forEach((c, i) => {
-        const a = t * 0.4 + (i / N) * Math.PI * 2;
-        c.position.set(Math.cos(a) * 0.8, Math.sin(a) * 0.8, 0);
-        const mat = (c as THREE.Mesh).material as THREE.MeshStandardMaterial;
-        if (mat) mat.emissiveIntensity = 0.7 + Math.sin(t * 2 + i * 1.8) * 0.5;
-      });
-    }
-  });
-
-  return (
-    <group>
-      <mesh ref={torus}>
-        <torusGeometry args={[0.8, 0.18, 16, 48]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.9} />
-      </mesh>
-      <group ref={cubes}>
-        {Array.from({ length: N }).map((_, i) => (
-          <mesh key={i}>
-            <boxGeometry args={[0.22, 0.22, 0.22]} />
-            <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.8} />
-          </mesh>
-        ))}
-      </group>
-    </group>
-  );
-}
-
-/* ═══════════════════ 9. pipesight — pipe + ultrasound ═══════════════════ */
-function PipeSightModel({ color }: { color: string }) {
-  const rings = useRef<THREE.Group>(null);
-  const N = 3;
-
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    if (rings.current) {
-      rings.current.children.forEach((r, i) => {
-        const f = ((t * 0.35 + i / N) % 1);
-        const scale = 0.4 + f * (1.3 - 0.4);
-        r.scale.setScalar(scale);
-        const mat = (r as THREE.Mesh).material as THREE.MeshBasicMaterial;
-        if (mat) mat.opacity = 0.5 * (1 - f);
-      });
-    }
-  });
-
-  return (
-    <group rotation={[0, 0, Math.PI / 2]}>
-      <mesh>
-        <cylinderGeometry args={[0.35, 0.35, 2.6, 24, 1, true]} />
-        <meshStandardMaterial
-          color={color}
-          emissive={color}
-          emissiveIntensity={0.6}
-          transparent
-          opacity={0.35}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-      <mesh>
-        <cylinderGeometry args={[0.35, 0.35, 2.6, 24, 1, true]} />
-        <meshBasicMaterial color={color} wireframe transparent opacity={0.4} />
-      </mesh>
-      <group ref={rings}>
-        {Array.from({ length: N }).map((_, i) => (
-          <mesh key={i} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[1, 0.02, 8, 48]} />
-            <meshBasicMaterial color={color} transparent opacity={0.5} />
-          </mesh>
-        ))}
-      </group>
-    </group>
-  );
-}
-
-/* ═══════════════════ Chapter anchor: syncs a model to the DOM-measured camera position ═══════════════════ */
-function ChapterAnchor({
-  index,
-  side,
-  fallbackU,
-  children,
-}: {
-  index: number;
-  side: number;
-  fallbackU: number;
-  children: React.ReactNode;
-}) {
-  const ref = useRef<THREE.Group>(null);
-  const v = useMemo(() => new THREE.Vector3(), []);
-
-  useFrame(() => {
-    const u = worldState.chapterU[index] ?? fallbackU;
-    CURVE.getPoint(THREE.MathUtils.clamp(u, 0, 1), v);
-    if (ref.current) ref.current.position.set(side * 3.4, 0.4, v.z - 8);
-  });
-
-  return <group ref={ref}>{children}</group>;
-}
-
 /* ═══════════════════ Model dispatcher ═══════════════════ */
 function ProjectModel({ id, color }: { id: string; color: string }) {
   switch (id) {
+    case "carbonsense":
+      return <CarbonSenseModel color={color} />;
     case "quantum-lab":
       return <QuantumLabModel color={color} />;
-    case "frame2scene":
-      return <Frame2SceneModel color={color} />;
     case "qsecurex":
       return <QSecureXModel color={color} />;
-    case "qshield":
-      return <QShieldModel color={color} />;
+    case "alpha-forge":
+      return <AlphaForgeModel color={color} />;
+    case "frame2scene":
+      return <Frame2SceneModel color={color} />;
     case "forkcast":
       return <ForkCastModel color={color} />;
+    case "dreams-creation":
+      return <DreamsCreationModel color={color} />;
+    case "qshield":
+      return <QShieldModel color={color} />;
     case "quant-framework":
       return <QuantFrameworkModel color={color} />;
-    case "neural-alphabet":
-      return <NeuralAlphabetModel color={color} />;
-    case "quize":
-      return <QuizeModel color={color} />;
-    case "pipesight":
-      return <PipeSightModel color={color} />;
     default:
       return <QShieldModel color={color} />;
   }
@@ -553,31 +536,36 @@ function ProjectModel({ id, color }: { id: string; color: string }) {
 
 /* ═══════════════════ Root: positions models along the corridor ═══════════════════ */
 export function ProjectModels() {
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+
   // One custom 3D model per project, floating opposite its info card.
-  // fallbackU is used until the DOM-measured chapterU for this index is available.
+  // Static positions computed once — the project station swaps the *card*, not these models.
   const nodes = useMemo(() => {
-    const N = PROJECTS.length;
     return PROJECTS.map((p, i) => {
-      const fallbackU = (3 + (i + 0.5) / (N + 0.5)) / 7;
       const side = i % 2 === 0 ? 1 : -1;
+      const u = (3 + (i + 0.5) / PROJECTS.length) / 7;
+      const pos = CURVE.getPoint(u);
+      pos.z -= 8;
+      pos.x = isMobile ? 0 : side * 3.4;
+      pos.y = isMobile ? 2.3 : 0.4;
       return {
         id: p.id,
-        fallbackU,
-        side,
+        pos,
         color: ACCENT_HEX[p.accentColor] ?? FALLBACK,
         seed: i,
       };
     });
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMobile]);
 
   return (
     <group>
-      {nodes.map((n, i) => (
-        <ChapterAnchor key={n.id} index={i} side={n.side} fallbackU={n.fallbackU}>
+      {nodes.map((n) => (
+        <group key={n.id} position={n.pos} scale={isMobile ? 0.8 : 1}>
           <ModelRig seed={n.seed} color={n.color}>
             <ProjectModel id={n.id} color={n.color} />
           </ModelRig>
-        </ChapterAnchor>
+        </group>
       ))}
     </group>
   );

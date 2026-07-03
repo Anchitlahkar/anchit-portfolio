@@ -59,7 +59,7 @@ export function TransmissionSection() {
         <Reveal delay={0.3}>
           <a
             href={`mailto:${PERSONAL.email}`}
-            className="inline-block glass card-accent shine-border font-mono text-[0.8rem] tracking-[0.15em] px-10 py-5 transition-all duration-400"
+            className="inline-block glass card-accent shine-border font-mono text-[0.8rem] tracking-[0.15em] px-10 py-5 transition-all duration-400 max-w-full break-all text-center"
             style={{
               color: "var(--color-lavender)",
               ["--accent" as string]: "var(--color-lavender)",
@@ -80,6 +80,7 @@ export function TransmissionSection() {
             { label: "GITHUB", href: PERSONAL.github, accent: "var(--color-lavender)" },
             { label: "LINKEDIN", href: PERSONAL.linkedin, accent: "var(--color-signal)" },
             { label: "PHONE", href: `tel:${PERSONAL.phone}`, accent: "var(--color-bio)" },
+            { label: "RESUME", href: "/resume.pdf", accent: "var(--color-amber)" },
           ].map((link) => (
             <a
               key={link.label}
