@@ -1,96 +1,46 @@
-# Anchit Lahkar — Portfolio
+# anchitlahkar.vercel.app
 
-A cinematic, immersive portfolio built with Next.js 15, Motion, and Tailwind CSS v4.
+Personal site of Anchit Lahkar. Next.js 15, TypeScript and plain CSS, with no animation or 3D libraries.
 
-## Stack
+The page behind the text is `src/components/Field.tsx`: the hero's lattice drawn in 3D and moved by scrolling. It is decoration, stops with the hero's Pause button, and stays still for visitors who prefer reduced motion.
 
-- **Next.js 15** — App Router, Turbopack
-- **TypeScript** — Strict mode
-- **Tailwind CSS v4** — Custom design tokens
-- **Motion (motion/react)** — Scroll-driven animations, cursor, stagger reveals
-- **Google Fonts** — Space Grotesk · Inter · JetBrains Mono
-
-## Build & Pipeline
-
-For full details about the build pipeline, compilation details, and troubleshooting notes (such as fixing React 19 dynamic component type issues), see [portfolio-working.md](file:///C:/dev/anchit-portfolio/portfolio-working.md).
-
-## Quick Start
+## Run it
 
 ```bash
 npm install
-npm run dev
+npm run dev      # http://localhost:3000
+npm test         # checks the simulators
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+## Change the content
 
-## Project Structure
+Everything you'd normally edit is in `src/lib/data.ts`. The home page, the project pages (`/work/...`), `/resume`, the sitemap and the search metadata are all built from it.
 
-```
-src/
-├── app/
-│   ├── layout.tsx          # Root layout with fonts + metadata
-│   ├── page.tsx            # Home page (assembles all sections)
-│   └── globals.css         # Design tokens, base styles, Tailwind v4
-├── components/
-│   ├── layout/
-│   │   └── Nav.tsx         # Fixed nav with scroll-aware opacity
-│   ├── sections/
-│   │   ├── EntrySection.tsx      # Cinematic hero
-│   │   ├── AboutSection.tsx      # Photo + bio + skills
-│   │   ├── DomainsSection.tsx    # 4 research domains
-│   │   ├── ProjectsSection.tsx   # All projects (live + upcoming)
-│   │   ├── ResearchSection.tsx   # Research + achievements
-│   │   ├── EducationSection.tsx  # Education history
-│   │   └── TransmissionSection.tsx  # Contact
-│   └── ui/
-│       ├── Cursor.tsx        # Custom cursor with Motion
-│       ├── ParticleField.tsx # Canvas particle field
-│       ├── Reveal.tsx        # Scroll reveal + stagger components
-│       └── SectionLabel.tsx  # Eyebrow label component
-├── hooks/
-│   └── useScrollReveal.ts  # Scroll reveal hook (Motion)
-├── lib/
-│   ├── data.ts             # ALL site content — edit here
-│   └── utils.ts            # cn() utility
-└── types/                  # Shared TypeScript types
-```
+- **Add a project:** add an entry to `PROJECTS`. It gets its own page and a row under "More projects".
+- **Give it a live demo:** set `demo`. Demos are in `src/components/demos`.
+- **Put it on the home page:** set `featured: true` and add its colours as `.band-<slug>` in `globals.css`. Projects alternate sides by themselves.
+- **Update the résumé PDF:** with the dev server running, `npm run resume` prints `/resume` to `public/resume.pdf` using Chrome or Edge.
 
-## Adding Your Photo
+## How the interactive parts work
 
-1. Add your photo to `public/images/anchit.jpg`
-2. The About section will automatically use it (recommended: 3:4 portrait, min 800×1067px)
+| Part | Logic | What it does |
+|---|---|---|
+| Name on the home page | `src/lib/surfaceCode.ts` | Rotated surface code with bit-flip errors and a greedy matching decoder |
+| Q-Insight demo | `src/lib/statevector.ts` | Exact three-qubit statevector simulator |
+| VANTAGE demo | `src/lib/flight.ts` | Works out which points one flight path can triangulate, on a synthetic scene |
+| QSecureX demo | `TamperDemo.tsx` | AES-256-GCM through Web Crypto, in small numbered blocks |
+| Alpha-Forge demo | `src/lib/ranking.ts` | Alpha-Forge's scoring formula and topic weights, on made-up stories |
+| sqcc.in demo | `src/lib/agent.ts` | The overlap rule that limits the site's AI agent |
+| Dreams Creation demo | `src/lib/race.ts` | Two approvals racing for one payment, with and without the guard |
+| StadiumPulse demo | `src/lib/risk.ts` | The scoring formula from the StadiumPulse repository |
 
-## Customising Content
+### The surface code in short
 
-All text, projects, skills, and links live in **`src/lib/data.ts`**. Edit that file — nothing else needs to change.
+Data qubits sit on grid points and parity checks sit on the squares between them. A flipped qubit lights the checks it touches. The decoder sees only the lit checks, pairs up the nearest ones, and flips the qubits along the path between them.
 
-### Project Status
+Two different error patterns can light the same checks. If the decoder's fix and the real error differ by a closed loop, nothing is lost. If together they stretch from the top edge to the bottom, the stored bit has flipped and no check shows it. That's a logical error, and it's what "Cut it in two" causes.
 
-Projects in `data.ts` use a `status` field:
-- `"live"` — shipped, shown in the main grid
-- `"upcoming"` — in progress, shown in a separate "Coming Soon" section with a pulsing indicator
-- `"research"` — research prototype
+## Fonts
 
-## Deploy to Vercel
-
-```bash
-npm i -g vercel
-vercel
-```
-
-Or connect your GitHub repo to Vercel for automatic deploys on every push.
-
-## Design System
-
-Colors, fonts, and spacing are defined as CSS custom properties in `globals.css` under `@theme`. Override anything there.
-
-Key tokens:
-```css
---color-void: #050709
---color-lavender: #c4b5fd
---color-bio: #34d399
---color-signal: #60a5fa
---color-amber: #f59e0b
---font-display: 'Space Grotesk'
---font-mono: 'JetBrains Mono'
-```
+Archivo and STIX Two Text are served from `src/fonts` under the SIL Open Font License.

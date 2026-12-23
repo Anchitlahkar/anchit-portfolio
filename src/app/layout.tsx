@@ -1,119 +1,47 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
-import "./globals.css";
+import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
-import {
-  SITE_URL,
-  SITE_NAME,
-  SITE_DESCRIPTION,
-  SITE_KEYWORDS,
-  personJsonLd,
-  websiteJsonLd,
-} from "@/lib/seo";
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_URL } from "@/lib/seo";
+import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["300", "400", "500", "600", "700"],
+const archivo = localFont({
+  src: "../fonts/archivo.woff2",
+  variable: "--font-archivo",
+  weight: "100 900",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
   display: "swap",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-body",
-  weight: ["300", "400", "500"],
+const stix = localFont({
+  src: [
+    { path: "../fonts/stix.woff2", weight: "400 700", style: "normal" },
+    { path: "../fonts/stix-italic.woff2", weight: "400 700", style: "italic" },
+  ],
+  variable: "--font-stix",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  weight: ["300", "400", "500"],
-  display: "swap",
-});
-
-export const viewport: Viewport = {
-  themeColor: "#050709",
-  width: "device-width",
-  initialScale: 1,
-};
+export const viewport: Viewport = { themeColor: "#15123d" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: "Anchit Lahkar — Quantum · Security · Systems | Portfolio",
-    template: "%s | Anchit Lahkar",
-  },
+  title: { default: "Anchit Lahkar: quantum, security and 3D vision", template: "%s | Anchit Lahkar" },
   description: SITE_DESCRIPTION,
-  keywords: SITE_KEYWORDS,
-  authors: [{ name: "Anchit Lahkar", url: "https://github.com/Anchitlahkar" }],
+  authors: [{ name: "Anchit Lahkar", url: SITE_URL }],
   creator: "Anchit Lahkar",
-  publisher: "Anchit Lahkar",
-  category: "technology",
-  alternates: {
-    canonical: SITE_URL,
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
-    },
-  },
-  openGraph: {
-    type: "profile",
-    url: SITE_URL,
-    siteName: SITE_NAME,
-    title: "Anchit Lahkar — Quantum · Security · Systems",
-    description:
-      "Interactive 3D portfolio of Anchit Lahkar — SRMIST CS undergraduate researching quantum machine learning, post-quantum cryptography, and computer vision. ICPC High Honor 2025.",
-    locale: "en_US",
-    firstName: "Anchit",
-    lastName: "Lahkar",
-    username: "Anchitlahkar",
-    images: [
-      {
-        url: "/images/anchit.jpg",
-        width: 1200,
-        height: 1600,
-        alt: "Anchit Lahkar — Systems Researcher and CS Undergraduate at SRMIST",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Anchit Lahkar — Quantum · Security · Systems",
-    description:
-      "Interactive 3D portfolio — quantum computing, post-quantum cryptography, computer vision. SRMIST · ICPC High Honor.",
-    images: ["/images/anchit.jpg"],
-  },
+  openGraph: { type: "website", siteName: "Anchit Lahkar", locale: "en_IN", images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
-    >
-      <body className="grain">
+    <html lang="en" className={`${archivo.variable} ${stix.variable}`}>
+      <body>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
         {children}
         <Analytics />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd()) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd()) }}
-        />
       </body>
     </html>
   );

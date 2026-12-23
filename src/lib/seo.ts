@@ -1,87 +1,53 @@
-import { PERSONAL, PROJECTS, SKILLS } from "./data";
+import { PERSONAL, PROJECTS } from "./data";
 
-/**
- * Single source of truth for the public site URL.
- * When you buy a custom domain, either set NEXT_PUBLIC_SITE_URL in Vercel
- * or change the fallback string below — everything else updates automatically.
- */
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://anchitlahkar.vercel.app";
-
-export const SITE_NAME = "Anchit Lahkar — Portfolio";
+/** Set NEXT_PUBLIC_SITE_URL in Vercel when you move to a custom domain. */
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://anchitlahkar.vercel.app";
 
 export const SITE_DESCRIPTION =
-  "Anchit Lahkar is a CS undergraduate at SRMIST researching quantum machine learning — top 2% at Google Prompt Wars 2026, ICPC High Honor. Explore CarbonSense, QHack Quantum Lab, QSecureX, ForkCast and more in an interactive 3D portfolio.";
+  "Anchit Lahkar works on quantum error correction, post-quantum security and 3D reconstruction. Computer science undergraduate at SRMIST. Try the working demos.";
 
-/** Name variants + projects + domains people might search for. */
-export const SITE_KEYWORDS: string[] = [
-  "Anchit Lahkar",
-  "Anchit",
-  "Anchitlahkar",
-  "Anchit Lahkar portfolio",
-  "Anchit Lahkar SRMIST",
-  "Anchit Lahkar quantum",
-  "Anchit Lahkar developer",
-  "SRMIST computer science",
-  "SRM Institute of Science and Technology",
-  "quantum computing student",
-  "quantum-inspired optimization",
-  "protein folding QAOA",
-  "post-quantum cryptography",
-  "ML-KEM Kyber768",
-  "lattice-based cryptography",
-  "computer vision photogrammetry",
-  "ICPC High Honor Chennai",
-  "systems researcher India",
-  "full-stack developer Chennai",
-  // every project title + subtitle
-  ...PROJECTS.flatMap((p) => [p.title, `${p.title} ${p.subtitle}`]),
-  ...SKILLS.research,
-];
+export const OG_IMAGE = {
+  url: "/og.png",
+  width: 1200,
+  height: 630,
+  alt: "The name Anchit Lahkar drawn in the qubits of a surface code, with errors being repaired",
+};
 
-/** JSON-LD structured data — helps Google show a rich result for name searches. */
 export function personJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
     name: PERSONAL.name,
-    alternateName: ["Anchit", "Anchitlahkar"],
     url: SITE_URL,
-    image: `${SITE_URL}/images/anchit.jpg`,
+    image: `${SITE_URL}${PERSONAL.photo}`,
     email: `mailto:${PERSONAL.email}`,
-    jobTitle: "Systems Researcher · CS Undergraduate",
-    description: PERSONAL.bio,
+    jobTitle: "Computer science undergraduate",
+    description: SITE_DESCRIPTION,
     sameAs: [PERSONAL.github, PERSONAL.linkedin],
     affiliation: {
-      "@type": "EducationalOrganization",
+      "@type": "CollegeOrUniversity",
       name: "SRM Institute of Science and Technology",
       sameAs: "https://www.srmist.edu.in",
     },
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Chennai",
-      addressCountry: "IN",
-    },
     knowsAbout: [
-      "Quantum Computing",
-      "Quantum-Inspired Optimization",
-      "Post-Quantum Cryptography",
-      "Computer Vision",
-      "Computational Biology",
-      "Full-Stack Development",
-      ...PROJECTS.map((p) => p.title),
+      "Quantum error correction",
+      "Quantum machine learning",
+      "Post-quantum cryptography",
+      "3D reconstruction",
+      ...PROJECTS.map((p) => p.name),
     ],
   };
 }
 
-export function websiteJsonLd() {
+export function projectJsonLd(slug: string) {
+  const p = PROJECTS.find((x) => x.slug === slug)!;
   return {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: SITE_NAME,
-    url: SITE_URL,
-    description: SITE_DESCRIPTION,
-    author: { "@type": "Person", name: PERSONAL.name },
-    inLanguage: "en",
+    "@type": "CreativeWork",
+    name: p.name,
+    description: p.line,
+    url: `${SITE_URL}/work/${p.slug}`,
+    dateCreated: p.year,
+    creator: { "@type": "Person", name: PERSONAL.name, url: SITE_URL },
   };
 }
